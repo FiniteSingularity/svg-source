@@ -44,4 +44,6 @@ After installing the SVG Source plugin, you will see a new source called "SVG" t
 - *Height:* Height of the source in pixels (Shown if `Height` or `Both` selected above).
 - *Max Texture Size:* The maximum dimension of the texture generated from the SVG. If you are not rescaling the SVG you can set this to the `Width` or `Height` value specified. If you are scaling the SVG (e.g.- using the Move plugin to resize it) set this to the maximum size you want to scale to (up to 10000 pixels).
 
+The texture used is chosen from the size the source is actually drawn at, so scaling it in the preview (edge handles for width or height, corner handles for both) stays sharp, up to `Max Texture Size`.
+
 Thank you for exploring the SVG Source plugin! Your feedback and contributions are highly appreciated as we continue to improve and expand this project.

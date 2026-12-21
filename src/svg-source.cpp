@@ -1,3 +1,6 @@
+#include <algorithm>
+#include <cmath>
+
 #include "svg-source.hpp"
 #include "svg-utils.hpp"
 #include "obs-utils.hpp"
@@ -132,6 +135,37 @@ void SVGSource::VideoRender(void *data, gs_effect_t *effect)
 	if (instance.textures_.size() == 0) {
 		return;
 	}
+
+	// The scene item transform (dragging the edge handles in the preview
+	// scales one axis, the corner handles scale both) is applied to the
+	// current matrix. Pick the texture from the size actually drawn, so a
+	// source stretched in the preview stays sharp.
+	matrix4 transform;
+	gs_matrix_get(&transform);
+	const float scaleX = std::hypot(transform.x.x, transform.x.y);
+	const float scaleY = std::hypot(transform.y.x, transform.y.y);
+	const double drawWidth = (double)instance.svgRenderWidth_ * scaleX;
+	const double drawHeight = (double)instance.svgRenderHeight_ * scaleY;
+
+	double drawSize;
+	switch (instance.scaleBy_) {
+	case SVG_SCALE_WIDTH:
+		drawSize = drawWidth;
+		break;
+	case SVG_SCALE_HEIGHT:
+		drawSize = drawHeight;
+		break;
+	default:
+		drawSize = (std::max)(drawWidth, drawHeight);
+		break;
+	}
+
+	const uint32_t needed = (uint32_t)(std::min)(
+		(std::max)(drawSize, 1.0), (double)UINT32_MAX / 2);
+	const uint32_t level = (uint32_t)log2(nextPowerOf2(needed));
+	const uint32_t index = level > 3 ? level - 3 : 0;
+	instance.textureIndex_ =
+		(std::min)(index, (uint32_t)instance.textures_.size() - 1);
 
 	gs_texture_t *svgTexture = instance.textures_[instance.textureIndex_];
 
