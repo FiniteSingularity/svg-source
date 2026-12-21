@@ -81,7 +81,7 @@ std::string loadShaderFromFile(std::string fileName)
 {
 	char* file = os_quick_read_utf8_file(fileName.c_str());
 	if (file == NULL)
-		return NULL;
+		return "";
 	std::string fileStr = file;
 	bfree(file);
 	std::vector<std::string> lines;
