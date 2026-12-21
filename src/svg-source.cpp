@@ -274,6 +274,7 @@ void SVGSource::GetDefaults(obs_data_t *settings)
 	obs_data_set_default_int(settings, "svg_max_texture_size", 2 * size);
 	obs_data_set_default_int(settings, "svg_input_type",
 				 SVG_INPUT_TYPE_FILE);
+	obs_data_set_default_int(settings, "svg_scale_by", SVG_SCALE_BOTH);
 }
 
 void SVGSource::RenderSVGToTexture_()
