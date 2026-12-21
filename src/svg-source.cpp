@@ -1,6 +1,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include <graphics/matrix4.h>
+
 #include "svg-source.hpp"
 #include "svg-utils.hpp"
 #include "obs-utils.hpp"
