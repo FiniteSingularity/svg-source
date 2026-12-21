@@ -8,7 +8,7 @@ OBS Studio plugin (C++, libobs, Qt6 Svg) adding an **SVG** video source. This is
 
 + Every feature or fix is its own branch cut from `main` and proposed upstream as its own PR, so branches must not depend on each other.
 + Keep each PR minimal and in the upstream's style (tabs, clang-format via `.clang-format`). No drive-by refactors.
-+ `CLAUDE.md` is untracked on purpose (ignored by `.gitignore`): it never goes into a PR. Don't whitelist it.
++ `CLAUDE.md` is tracked on `main` of the fork only: never include it (or its `.gitignore` entry) in a PR branch.
 
 ## Documentation
 
@@ -29,5 +29,5 @@ OBS Studio plugin (C++, libobs, Qt6 Svg) adding an **SVG** video source. This is
 ## Git
 
 + Commit messages: imperative subject line, wrapped at 72 columns, ending with the Co-Authored-By attribution line. Commit locally as work is completed.
-+ Ask before pushing a branch or opening a PR: both are visible to others. The upstream repo is not ours; PRs against it are opened only when the user says so.
++ The user allows pushing to the fork (`origin`) without asking. PRs against `upstream` (not ours) are opened only when the user says so.
 + Never commit `build_macos/` or `cmake/.CMakeBuildNumber` (already ignored).
