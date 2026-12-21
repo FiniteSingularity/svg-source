@@ -100,28 +100,17 @@ function(target_install_resources target)
     endforeach()
 
     install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/data/" DESTINATION "${target}/${target}/data" USE_SOURCE_PERMISSIONS)
-    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json" DESTINATION "${target}/${target}/data" COMPONENT Runtime)
 
     install(
       DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/data/"
       DESTINATION "${target}_legacy/${target}/data"
       USE_SOURCE_PERMISSIONS
     )
-    install(
-      FILES "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json"
-      DESTINATION "${target}_legacy/${target}/data"
-      COMPONENT Runtime
-    )
 
     install(
       DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/data/"
       DESTINATION "${target}_portable_legacy/data/obs-plugins/${target}"
       USE_SOURCE_PERMISSIONS
-    )
-    install(
-      FILES "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json"
-      DESTINATION "${target}_portable_legacy/data/obs-plugins/${target}"
-      COMPONENT Runtime
     )
     add_custom_command(
       TARGET ${target}
@@ -129,9 +118,6 @@ function(target_install_resources target)
       COMMAND
         "${CMAKE_COMMAND}" -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/data"
         "${CMAKE_CURRENT_BINARY_DIR}/rundir/$<CONFIG>/data"
-      COMMAND
-        "${CMAKE_COMMAND}" -E copy "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json"
-        "${CMAKE_CURRENT_BINARY_DIR}/rundir/$<CONFIG>/data/manifest.json"
       COMMENT "Copy ${target} resources to rundir"
       VERBATIM
     )
