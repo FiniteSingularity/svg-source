@@ -39,7 +39,7 @@ After installing the SVG Source plugin, you will see a new source called "SVG" t
 - *Input Type:* Select if you want to provide an SVG file, or paste SVG XML text.
 - *File:* File selector if you selected `File` above.
 - *Text:* Text box for SVG XML text if you selected `Text` above.
-- *Scale By:* Scale the source by width or height (preserving aspect ratio) or by both.
+- *Scale By:* Scale the source by width or height (preserving aspect ratio) or by both. With `Both`, width and height are set independently and the SVG is stretched to fill the resulting size.
 - *Width:* Width of the source in pixels (Shown if `Width` or `Both` selected above).
 - *Height:* Height of the source in pixels (Shown if `Height` or `Both` selected above).
 - *Max Texture Size:* The maximum dimension of the texture generated from the SVG. If you are not rescaling the SVG you can set this to the `Width` or `Height` value specified. If you are scaling the SVG (e.g.- using the Move plugin to resize it) set this to the maximum size you want to scale to (up to 10000 pixels).

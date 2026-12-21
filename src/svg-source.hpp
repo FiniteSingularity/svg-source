@@ -47,6 +47,8 @@ public:
 
 private:
 	void RenderSVGToTexture_();
+	void TextureSizeForLevel_(int level, int &width, int &height) const;
+	uint32_t TextureIndexFor_(uint32_t size) const;
 	void LoadSvgEffect_();
 
 	gs_effect_t *effect_ = nullptr;
@@ -56,18 +58,18 @@ private:
 	gs_eparam_t *paramSvgUvSize_ = nullptr;
 
 	obs_source_t *source_;
-	uint32_t scaleBy_;
-	uint32_t maxTextureSize_;
-	int inputType_;
+	uint32_t scaleBy_ = 0;
+	uint32_t maxTextureSize_ = 0;
+	int inputType_ = 0;
 	std::string svgImagePath_;
 	std::string svgText_;
-	uint32_t targetWidth_;
-	uint32_t targetHeight_;
-	uint32_t svgRenderWidth_;
-	uint32_t svgRenderHeight_;
-	uint32_t textureHeight_;
-	uint32_t textureWidth_;
-	uint32_t textureIndex_;
+	uint32_t targetWidth_ = 0;
+	uint32_t targetHeight_ = 0;
+	uint32_t svgRenderWidth_ = 0;
+	uint32_t svgRenderHeight_ = 0;
+	uint32_t textureHeight_ = 1;
+	uint32_t textureWidth_ = 1;
+	uint32_t textureIndex_ = 0;
 
 	std::vector<gs_texture_t *> textures_;
 };

@@ -1,3 +1,6 @@
+#include <algorithm>
+#include <cmath>
+
 #include "svg-source.hpp"
 #include "svg-utils.hpp"
 #include "obs-utils.hpp"
@@ -56,6 +59,12 @@ void SVGSource::Update(void *data, obs_data_t *settings)
 	uint32_t maxTextureSize =
 		(uint32_t)obs_data_get_int(settings, "svg_max_texture_size");
 
+	// In "Both" mode the textures take the aspect ratio of the target
+	// size, so a change of width or height requires regenerating them.
+	bool bothSizeChanged = scaleBy == SVG_SCALE_BOTH &&
+			       (instance.targetWidth_ != width ||
+				instance.targetHeight_ != height);
+
 	bool imagePathChanged = false;
 	bool scaleByChanged = instance.scaleBy_ != scaleBy;
 	bool maxTextureSizeChanged = instance.maxTextureSize_ != maxTextureSize;
@@ -84,7 +93,8 @@ void SVGSource::Update(void *data, obs_data_t *settings)
 		      (inputType == SVG_INPUT_TYPE_TEXT &&
 		       instance.svgText_.empty()));
 
-	if ((regen_bitmap || scaleByChanged || maxTextureSizeChanged) &&
+	if ((regen_bitmap || scaleByChanged || maxTextureSizeChanged ||
+	     bothSizeChanged) &&
 	    !empty) {
 		instance.RenderSVGToTexture_();
 	}
@@ -116,10 +126,9 @@ void SVGSource::Update(void *data, obs_data_t *settings)
 	case SVG_SCALE_BOTH:
 		instance.svgRenderWidth_ = instance.targetWidth_;
 		instance.svgRenderHeight_ = instance.targetHeight_;
-		npt = nextPowerOf2(instance.targetWidth_);
-		instance.textureIndex_ =
-			(std::min)((uint32_t)log2(npt) - 3,
-				   (uint32_t)instance.textures_.size() - 1);
+		instance.textureIndex_ = instance.TextureIndexFor_(
+			(std::max)(instance.targetWidth_,
+				   instance.targetHeight_));
 		break;
 	}
 }
@@ -298,24 +307,61 @@ void SVGSource::RenderSVGToTexture_()
 	const int maxSize = (int)maxTextureSize_;
 	int lastTexture = 1000000;
 
-	for (int i = 8; i <= maxSize; i *= 2) {
-		gs_texture_t *tex = genTexture(svgData.c_str(), i, i, scaleBy_);
+	auto addTexture = [&](int level) {
+		int texWidth, texHeight;
+		TextureSizeForLevel_(level, texWidth, texHeight);
+		gs_texture_t *tex = genTexture(svgData.c_str(), texWidth,
+					       texHeight, scaleBy_);
 		textures_.push_back(tex);
 		obs_enter_graphics();
 		textureWidth_ = gs_texture_get_width(tex);
 		textureHeight_ = gs_texture_get_height(tex);
 		obs_leave_graphics();
-		lastTexture = i;
+		lastTexture = level;
+	};
+
+	for (int i = 8; i <= maxSize; i *= 2) {
+		addTexture(i);
 	}
 	if (lastTexture < maxSize) {
-		gs_texture_t *tex =
-			genTexture(svgData.c_str(), maxSize, maxSize, scaleBy_);
-		textures_.push_back(tex);
-		obs_enter_graphics();
-		textureWidth_ = gs_texture_get_width(tex);
-		textureHeight_ = gs_texture_get_height(tex);
-		obs_leave_graphics();
+		addTexture(maxSize);
 	}
+}
+
+// Size of the texture generated for a mip level, where `level` is the length
+// of the texture's longest side. When scaling by both width and height the
+// texture follows the aspect ratio of the target size; otherwise the SVG
+// keeps its own aspect ratio and is fitted by the renderer.
+void SVGSource::TextureSizeForLevel_(int level, int &width, int &height) const
+{
+	width = level;
+	height = level;
+
+	if (scaleBy_ != SVG_SCALE_BOTH || targetWidth_ == 0 ||
+	    targetHeight_ == 0) {
+		return;
+	}
+
+	if (targetWidth_ >= targetHeight_) {
+		height = (std::max)(
+			1, (int)std::lround((double)level * targetHeight_ /
+					    targetWidth_));
+	} else {
+		width = (std::max)(
+			1, (int)std::lround((double)level * targetWidth_ /
+					    targetHeight_));
+	}
+}
+
+// Index of the smallest texture whose longest side covers `size` pixels.
+uint32_t SVGSource::TextureIndexFor_(uint32_t size) const
+{
+	if (textures_.empty()) {
+		return 0;
+	}
+	uint32_t level = (uint32_t)log2(nextPowerOf2(size));
+	uint32_t index = level > 3 ? level - 3 : 0;
+	return (std::min)(index, (uint32_t)textures_.size() - 1);
 }
 
 void SVGSource::LoadSvgEffect_()
